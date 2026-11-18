@@ -65,3 +65,28 @@ Remember: DNS resolution does not prove the backend application is reachable.
 Possible areas include AWS Security Groups, NACLs, VPC routing and the return traffic path.
 
 
+Step 7 — Investigate AWS networking
+Now investigate the AWS layer.
+
+A. Check worker-node ENIs and Security Groups
+
+    aws ec2 describe-instances \
+      --instance-ids <instance-id> \
+      --query 'Reservations[].Instances[].NetworkInterfaces[].{ENI:NetworkInterfaceId,SGs:Groups[*].GroupId,Subnet:SubnetId}'
+
+
+Inspect Security Group rules:
+
+    aws ec2 describe-security-groups \
+      --group-ids <sg-id>
+
+Inspect subnet NACLs
+
+    aws ec2 describe-network-acls \
+      --filters Name=association.subnet-id,Values=<subnet-id>
+
+Check VPC routes
+
+    aws ec2 describe-route-tables \
+      --filters Name=vpc-id,Values=<vpc-id>
+
